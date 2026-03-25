@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Isabelle Broise — Artiste peintre à Grenoble. Acrylique, technique mixte, entre abstrait et figuratif.">
+<title>Isabelle Broise — Artiste Peintre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & TOKENS
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  /* Palette — dark luxury */
+  --void:    #0A0907;
+  --deep:    #100D0A;
+  --shadow:  #181410;
+  --charcoal:#221D18;
+  --ash:     #2E2822;
+  --stone:   #3D3630;
+  --dust:    #5A524A;
+  --smoke:   #7A7068;
+  --veil:    #A89E94;
+  --parchment:#C8BDB2;
+  --linen:   #E2D8CE;
+  --ember:   #C25230;   /* terracotta accent */
+  --gold:    #C4923A;   /* gold accent */
+  --glow:    #E8B86A;   /* highlight */
+
+  /* Typography */
+  --display: 'Playfair Display', Georgia, serif;
+  --mono:    'DM Mono', monospace;
+  --body:    'Jost', sans-serif;
+
+  /* Spacing */
+  --pad: clamp(1.5rem, 5vw, 4rem);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--linen);
+  font-family: var(--body);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9990;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ============================================================
+   CURSOR
+============================================================ */
+#cur-dot {
+  position: fixed; z-index: 9999; pointer-events: none;
+  width: 6px; height: 6px;
+  background: var(--ember);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  transition: transform .1s;
+}
+#cur-ring {
+  position: fixed; z-index: 9998; pointer-events: none;
+  width: 32px; height: 32px;
+  border: 1px solid rgba(194,82,48,.45);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  transition: width .4s ease, height .4s ease, opacity .3s;
+}
+#cur-ring.big { width: 56px; height: 56px; opacity: .3; }
+
+/* ============================================================
+   NAV
+============================================================ */
+nav {
+  position: fixed; inset: 0 0 auto;
+  z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.6rem var(--pad);
+  transition: background .5s, border-color .5s;
+  border-bottom: 1px solid transparent;
+}
+nav.stuck {
+  background: rgba(10,9,7,.92);
+  backdrop-filter: blur(16px);
+  border-color: rgba(90,82,74,.18);
+}
+.nav-brand {
+  font-family: var(--display);
+  font-size: .9rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--linen);
+  text-decoration: none;
+  font-style: italic;
+}
+.nav-links {
+  display: flex; gap: 2.4rem; list-style: none;
+}
+.nav-links a {
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--smoke);
+  text-decoration: none;
+  transition: color .25s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--ember);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .3s ease;
+}
+.nav-links a:hover { color: var(--linen); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-menu-btn {
+  display: none;
+  background: none; border: none; cursor: none;
+  flex-direction: column; gap: 5px; padding: 4px;
+}
+.nav-menu-btn span {
+  display: block; width: 22px; height: 1px;
+  background: var(--linen);
+  transition: all .3s;
+}
+
+/* Mobile nav */
+.nav-drawer {
+  display: none;
+  position: fixed; inset: 0; z-index: 199;
+  background: rgba(10,9,7,.97);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.5rem;
+}
+.nav-drawer.open { display: flex; }
+.nav-drawer a {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-style: italic;
+  color: var(--linen);
+  text-decoration: none;
+  opacity: .7;
+  transition: opacity .2s, color .2s;
+}
+.nav-drawer a:hover { opacity: 1; color: var(--ember); }
+
+/* ============================================================
+   HERO
+============================================================ */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Vertical ruled lines — background detail */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(90,82,74,.06) 0, rgba(90,82,74,.06) 1px, transparent 1px, transparent calc(100%/7));
+  pointer-events: none;
+}
+
+.hero-text {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 8rem var(--pad) 5rem;
+  position: relative; z-index: 2;
+}
+.hero-label {
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--ember);
+  margin-bottom: 1.8rem;
+  opacity: 0; animation: up .9s .2s forwards;
+}
+.hero-h1 {
+  font-family: var(--display);
+  font-size: clamp(3.2rem, 6vw, 6.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  opacity: 0; animation: up .9s .4s forwards;
+}
+.hero-h1 em {
+  font-style: italic;
+  color: var(--ember);
+  display: block;
+}
+.hero-tagline {
+  margin-top: 1.8rem;
+  font-size: clamp(.95rem, 1.2vw, 1.1rem);
+  color: var(--smoke);
+  font-weight: 200;
+  max-width: 34ch;
+  opacity: 0; animation: up .9s .6s forwards;
+}
+.hero-actions {
+  margin-top: 3rem;
+  display: flex; align-items: center; gap: 2rem;
+  opacity: 0; animation: up .9s .8s forwards;
+}
+.btn-primary {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--void);
+  background: var(--ember);
+  padding: .8rem 2rem;
+  text-decoration: none;
+  transition: background .25s, letter-spacing .3s;
+}
+.btn-primary:hover { background: var(--gold); letter-spacing: .24em; }
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--smoke);
+  text-decoration: none;
+  display: flex; align-items: center; gap: .6rem;
+  transition: color .25s, gap .3s;
+}
+.btn-ghost::after {
+  content: '→';
+  font-size: .8rem;
+  transition: transform .3s;
+}
+.btn-ghost:hover { color: var(--linen); gap: .9rem; }
+.btn-ghost:hover::after { transform: translateX(4px); }
+
+/* Hero coords — decorative */
+.hero-coords {
+  position: absolute; bottom: 2rem; left: var(--pad);
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .18em;
+  color: var(--dust);
+  opacity: 0; animation: fadeIn 1s 1.4s forwards;
+}
+
+/* Hero visual panel */
+.hero-visual {
+  position: relative;
+  background: var(--shadow);
+  overflow: hidden;
+}
+/* Stacked abstract "painting" layers */
+.hero-paint {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(194,82,48,.18) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 70% at 30% 70%, rgba(196,146,58,.12) 0%, transparent 60%),
+    linear-gradient(155deg, var(--shadow) 0%, var(--charcoal) 50%, var(--void) 100%);
+}
+.hero-paint::before {
+  content: '';
+  position: absolute;
+  width: 55%; height: 65%;
+  top: 18%; left: 20%;
+  border: 1px solid rgba(194,82,48,.15);
+  transform: rotate(-2deg);
+}
+.hero-paint::after {
+  content: '';
+  position: absolute;
+  width: 35%; height: 45%;
+  top: 28%; left: 30%;
+  border: 1px solid rgba(196,146,58,.1);
+  transform: rotate(3deg);
+}
+.hero-big-num {
+  position: absolute; bottom: -1rem; right: -1rem;
+  font-family: var(--display);
+  font-size: 18rem;
+  font-style: italic;
+  color: rgba(90,82,74,.06);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-scroll {
+  position: absolute; right: 2rem; bottom: 3rem;
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+  writing-mode: vertical-lr;
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .25em;
+  color: var(--dust);
+  opacity: 0; animation: fadeIn 1s 1.8s forwards;
+}
+.hero-scroll::before {
+  content: '';
+  width: 1px; height: 40px;
+  background: var(--dust);
+  animation: drip 2s 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   TICKER
+============================================================ */
+.ticker {
+  overflow: hidden;
+  border-top: 1px solid rgba(90,82,74,.2);
+  border-bottom: 1px solid rgba(90,82,74,.2);
+  padding: .9rem 0;
+  background: var(--shadow);
+}
+.ticker-track {
+  display: flex; gap: 0;
+  animation: ticker 28s linear infinite;
+  width: max-content;
+}
+.ticker-item {
+  display: flex; align-items: center; gap: 2.5rem;
+  padding: 0 2.5rem;
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--dust);
+  white-space: nowrap;
+}
+.ticker-item b { color: var(--ember); font-weight: 400; font-size: .7rem; }
+
+/* ============================================================
+   SHARED LAYOUT
+============================================================ */
+section { padding: 7rem var(--pad); }
+
+.s-label {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--ember);
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.s-label::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--ember);
+}
+.s-h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.5vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--linen);
+  margin-bottom: 4rem;
+}
+.s-h2 em { font-style: italic; color: var(--parchment); }
+
+/* Reveal on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .85s cubic-bezier(.25,0,0,1), transform .85s cubic-bezier(.25,0,0,1);
+}
+.reveal.in { opacity: 1; transform: none; }
+.reveal[data-d="1"] { transition-delay: .1s; }
+.reveal[data-d="2"] { transition-delay: .2s; }
+.reveal[data-d="3"] { transition-delay: .3s; }
+.reveal[data-d="4"] { transition-delay: .4s; }
+
+/* ============================================================
+   GALLERY
+============================================================ */
+#galerie { background: var(--deep); }
+
+.gallery-filters {
+  display: flex; gap: .6rem; flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.gf {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  padding: .45rem 1.1rem;
+  background: transparent;
+  border: 1px solid rgba(90,82,74,.35);
+  color: var(--smoke);
+  cursor: none;
+  transition: all .25s;
+}
+.gf.on, .gf:hover { background: var(--ember); color: var(--void); border-color: var(--ember); }
+
+/* Masonry-style grid via CSS columns */
+.gallery-mosaic {
+  columns: 3;
+  column-gap: 12px;
+  orphans: 1; widows: 1;
+}
+@media (max-width: 900px) { .gallery-mosaic { columns: 2; } }
+@media (max-width: 540px)  { .gallery-mosaic { columns: 1; } }
+
+.g-item {
+  break-inside: avoid;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12px;
+  cursor: none;
+  transition: opacity .4s;
+}
+.g-item.hidden { opacity: .12; pointer-events: none; }
+
+.g-canvas {
+  width: 100%;
+  display: block;
+  transition: transform .65s cubic-bezier(.25,0,0,1);
+}
+.g-item:hover .g-canvas { transform: scale(1.04); }
+
+/* CSS art "paintings" */
+.g-canvas { position: relative; overflow: hidden; }
+.g-canvas canvas-placeholder { display: block; }
+
+.paint-a { background: linear-gradient(128deg, #4A1A08 0%, #C25230 35%, #C4923A 65%, #1C1208 100%); }
+.paint-b { background: linear-gradient(210deg, #0D0907 0%, #3A1E10 30%, #C25230 55%, #E8B86A 80%, #C4923A 100%); }
+.paint-c { background: linear-gradient(55deg,  #2A1A0C 0%, #5A3A1A 40%, #C4923A 70%, #2A1A0C 100%); }
+.paint-d { background: linear-gradient(175deg, #181008 0%, #C25230 40%, #7A3820 70%, #100807 100%); }
+.paint-e { background: linear-gradient(305deg, #C4923A 0%, #7A5218 30%, #1C1008 60%, #C25230 100%); }
+.paint-f { background: linear-gradient(80deg,  #100807 0%, #3A1A08 25%, #C25230 50%, #C4923A 75%, #E8D0A0 100%); }
+.paint-g { background: linear-gradient(145deg, #C25230 0%, #1C1208 35%, #C4923A 65%, #3A2010 100%); }
+.paint-h { background: linear-gradient(260deg, #2A1A0C 0%, #7A4818 35%, #E8B86A 60%, #3A1E10 100%); }
+.paint-i { background: linear-gradient(50deg,  #100807 0%, #C25230 30%, #1C1208 55%, #C4923A 80%, #100807 100%); }
+
+/* Texture overlay on each painting */
+.g-canvas::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent, transparent 2px,
+    rgba(0,0,0,.05) 2px, rgba(0,0,0,.05) 4px
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.g-info {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(5,4,3,.9) 0%, transparent 55%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 1.2rem;
+  opacity: 0;
+  transition: opacity .4s;
+}
+.g-item:hover .g-info { opacity: 1; }
+.g-info h3 {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--linen);
+  margin-bottom: .15rem;
+}
+.g-info p {
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+/* ============================================================
+   PORTRAIT
+============================================================ */
+#portrait {
+  background: var(--void);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 8rem);
+  align-items: center;
+}
+
+.portrait-frame {
+  position: relative;
+}
+.portrait-box {
+  width: 100%;
+  aspect-ratio: .8;
+  background: var(--charcoal);
+  position: relative;
+  overflow: hidden;
+}
+.portrait-box-inner {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 80% at 45% 35%, rgba(194,82,48,.22) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 50% at 70% 70%, rgba(196,146,58,.14) 0%, transparent 55%),
+    linear-gradient(170deg, var(--charcoal), var(--shadow));
+}
+/* Decorative offset frame */
+.portrait-frame::after {
+  content: '';
+  position: absolute;
+  top: 1.5rem; right: -1.5rem;
+  width: 100%; height: 100%;
+  border: 1px solid rgba(194,82,48,.2);
+  z-index: -1;
+}
+
+.portrait-num {
+  position: absolute; bottom: 1.2rem; right: 1.2rem;
+  font-family: var(--display);
+  font-size: 5rem;
+  font-style: italic;
+  color: rgba(90,82,74,.15);
+  line-height: 1;
+}
+
+.portrait-text { padding: 1rem 0; }
+.portrait-text blockquote {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  color: var(--parchment);
+  line-height: 1.45;
+  border-left: 2px solid var(--ember);
+  padding-left: 1.5rem;
+  margin-bottom: 2rem;
+}
+.portrait-text p {
+  font-size: .95rem;
+  color: var(--smoke);
+  line-height: 1.85;
+  margin-bottom: 1rem;
+}
+.portrait-chips {
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  margin-top: 2rem;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: .35rem .85rem;
+  border: 1px solid rgba(194,82,48,.3);
+  color: var(--ember);
+  transition: background .2s, color .2s;
+}
+.chip:hover { background: var(--ember); color: var(--void); }
+
+/* ============================================================
+   NUMBERS BAR
+============================================================ */
+.numbers-bar {
+  background: var(--shadow);
+  border-top: 1px solid rgba(90,82,74,.15);
+  border-bottom: 1px solid rgba(90,82,74,.15);
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  text-align: center;
+  padding: 3.5rem var(--pad);
+  gap: 2rem;
+}
+.nb-val {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  color: var(--parchment);
+  display: block;
+}
+.nb-lab {
+  font-family: var(--mono);
+  font-size: .57rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dust);
+  display: block;
+  margin-top: .3rem;
+}
+
+/* ============================================================
+   COLLECTIONS
+============================================================ */
+#collections { background: var(--deep); }
+
+.coll-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border: 1px solid rgba(90,82,74,.15);
+  overflow: hidden;
+}
+@media (max-width: 760px) { .coll-grid { grid-template-columns: 1fr; } }
+
+.coll-card {
+  padding: 2.2rem 1.8rem;
+  border-right: 1px solid rgba(90,82,74,.15);
+  border-bottom: 1px solid rgba(90,82,74,.15);
+  position: relative;
+  overflow: hidden;
+  transition: background .35s;
+  cursor: none;
+}
+.coll-card:hover { background: var(--shadow); }
+.coll-card::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .45s cubic-bezier(.25,0,0,1);
+}
+.coll-card:hover::before { transform: scaleX(1); }
+
+.coll-idx {
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .2em;
+  color: var(--dust);
+  margin-bottom: 1.2rem;
+  display: block;
+}
+.coll-title {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--linen);
+  margin-bottom: .6rem;
+}
+.coll-desc {
+  font-size: .875rem;
+  color: var(--smoke);
+  line-height: 1.75;
+}
+.coll-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px;
+  border: 1px solid rgba(90,82,74,.3);
+  color: var(--smoke);
+  font-size: .75rem;
+  position: absolute; bottom: 1.5rem; right: 1.5rem;
+  transition: background .25s, border-color .25s, color .25s;
+}
+.coll-card:hover .coll-arrow { background: var(--ember); border-color: var(--ember); color: var(--void); }
+
+/* ============================================================
+   ACTUALITÉS / PRESSE
+============================================================ */
+#actualites { background: var(--void); }
+
+.actu-list { border-top: 1px solid rgba(90,82,74,.18); }
+.actu-item {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid rgba(90,82,74,.12);
+  transition: padding-left .3s, background .3s;
+  cursor: none;
+}
+.actu-item:hover {
+  padding-left: .75rem;
+  background: rgba(30,26,22,.5);
+}
+@media (max-width: 600px) {
+  .actu-item { grid-template-columns: 1fr; gap: .4rem; }
+  .actu-source { display: none; }
+}
+.actu-year {
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .18em;
+  color: var(--dust);
+}
+.actu-title {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--parchment);
+}
+.actu-source {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ember);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   CONTACT
+============================================================ */
+#contact {
+  background: var(--shadow);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 8rem);
+  align-items: start;
+}
+@media (max-width: 760px) { #contact { grid-template-columns: 1fr; } }
+
+.contact-hed {
+  font-family: var(--display);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--linen);
+  margin-bottom: 1.5rem;
+}
+.contact-hed em { font-style: italic; color: var(--ember); }
+.contact-lead {
+  font-size: .95rem;
+  color: var(--smoke);
+  line-height: 1.85;
+  margin-bottom: 2.5rem;
+}
+.contact-info-row {
+  display: flex; gap: 1rem; align-items: baseline;
+  margin-bottom: .85rem;
+}
+.ci-label {
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--ember);
+  min-width: 64px;
+}
+.ci-val {
+  font-size: .95rem;
+  color: var(--parchment);
+}
+.ci-val a { color: inherit; text-decoration: none; transition: color .2s; }
+.ci-val a:hover { color: var(--ember); }
+
+.contact-form { display: flex; flex-direction: column; gap: 1.4rem; }
+.field { display: flex; flex-direction: column; gap: .45rem; }
+.field label {
+  font-family: var(--mono);
+  font-size: .58rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dust);
+}
+.field input, .field textarea, .field select {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(90,82,74,.35);
+  padding: .55rem 0;
+  font-family: var(--body);
+  font-size: .95rem;
+  color: var(--linen);
+  outline: none;
+  transition: border-color .3s;
+  -webkit-appearance: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-bottom-color: var(--ember);
+}
+.field textarea { resize: vertical; min-height: 90px; }
+.field select option { background: var(--shadow); }
+.form-submit {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--void);
+  background: var(--ember);
+  border: none;
+  padding: .85rem 2.2rem;
+  cursor: none;
+  transition: background .25s, letter-spacing .3s;
+  margin-top: .3rem;
+}
+.form-submit:hover { background: var(--gold); letter-spacing: .26em; }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer {
+  background: var(--void);
+  border-top: 1px solid rgba(90,82,74,.18);
+  padding: 2.5rem var(--pad);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1.2rem;
+}
+.footer-brand {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--parchment);
+}
+.footer-copy {
+  font-family: var(--mono);
+  font-size: .55rem;
+  letter-spacing: .15em;
+  color: var(--dust);
+  text-align: center;
+}
+.footer-links { display: flex; gap: 1.8rem; }
+.footer-links a {
+  font-family: var(--mono);
+  font-size: .57rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--dust);
+  text-decoration: none;
+  transition: color .2s;
+}
+.footer-links a:hover { color: var(--ember); }
+
+/* ============================================================
+   LIGHTBOX
+============================================================ */
+.lb-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(5,4,3,.95);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s;
+}
+.lb-overlay.open { opacity: 1; pointer-events: all; }
+.lb-box {
+  max-width: 60vw; max-height: 80vh;
+  position: relative;
+}
+.lb-box div { width: 480px; max-width: 90vw; aspect-ratio: .85; }
+.lb-title {
+  position: absolute; bottom: -2.2rem; left: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--smoke);
+}
+.lb-close {
+  position: absolute; top: -2.5rem; right: 0;
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--smoke);
+  background: none; border: none;
+  cursor: none;
+  transition: color .2s;
+}
+.lb-close:hover { color: var(--ember); }
+
+/* ============================================================
+   KEYFRAMES
+============================================================ */
+@keyframes up {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes drip {
+  0%,100% { transform: scaleY(1); opacity: .5; }
+  50%      { transform: scaleY(.4); opacity: 1; }
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual { height: 45vh; }
+  #portrait { grid-template-columns: 1fr; }
+  .portrait-frame::after { display: none; }
+  .numbers-bar { grid-template-columns: repeat(2,1fr); }
+  nav { padding: 1.3rem 1.5rem; }
+  .nav-links { display: none; }
+  .nav-menu-btn { display: flex; }
+  body { cursor: auto; }
+  #cur-dot, #cur-ring { display: none; }
+}
+@media (max-width: 540px) {
+  .numbers-bar { grid-template-columns: 1fr 1fr; }
+  footer { flex-direction: column; text-align: center; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- Lightbox -->
+<div class="lb-overlay" id="lb">
+  <div class="lb-box">
+    <div id="lb-paint" class="paint-a"></div>
+    <span class="lb-title" id="lb-title">Œuvre</span>
+    <button class="lb-close" id="lb-close">Fermer ✕</button>
+  </div>
+</div>
+
+<!-- Mobile nav drawer -->
+<div class="nav-drawer" id="drawer">
+  <a href="#galerie"     onclick="closeDrawer()">Galerie</a>
+  <a href="#collections" onclick="closeDrawer()">Collections</a>
+  <a href="#portrait"    onclick="closeDrawer()">Portrait</a>
+  <a href="#actualites"  onclick="closeDrawer()">Presse</a>
+  <a href="#contact"     onclick="closeDrawer()">Contact</a>
+</div>
+
+<!-- ====== NAV ====== -->
+<nav id="nav">
+  <a href="#" class="nav-brand">Isabelle Broise</a>
+  <ul class="nav-links">
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#portrait">Portrait</a></li>
+    <li><a href="#actualites">Presse</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-menu-btn" id="menu-btn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ====== HERO ====== -->
+<header class="hero" id="accueil">
+  <div class="hero-text">
+    <p class="hero-label">Artiste peintre — Grenoble, Isère</p>
+    <h1 class="hero-h1">
+      Isabelle<br>
+      <em>Broise</em>
+    </h1>
+    <p class="hero-tagline">Entre abstrait et figuratif, entre ici et là-bas — une peinture qui traverse les distances.</p>
+    <div class="hero-actions">
+      <a href="#galerie" class="btn-primary">Voir la galerie</a>
+      <a href="#contact" class="btn-ghost">Me contacter</a>
+    </div>
+    <div class="hero-coords">45°11′N — 5°43′E — Grenoble</div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-paint"></div>
+    <div class="hero-big-num">I</div>
+    <div class="hero-scroll">Défiler</div>
+  </div>
+</header>
+
+<!-- ====== TICKER ====== -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-item">Acrylique <b>·</b> Technique Mixte <b>·</b> Street Art <b>·</b> Voyages <b>·</b> People <b>·</b> Intérieurs <b>·</b> Triptyques <b>·</b> Petits Formats <b>·</b> Grenoble <b>·</b> Passionnée d'art graphique <b>·</b></div>
+    <div class="ticker-item">Acrylique <b>·</b> Technique Mixte <b>·</b> Street Art <b>·</b> Voyages <b>·</b> People <b>·</b> Intérieurs <b>·</b> Triptyques <b>·</b> Petits Formats <b>·</b> Grenoble <b>·</b> Passionnée d'art graphique <b>·</b></div>
+  </div>
+</div>
+
+<!-- ====== GALLERY ====== -->
+<section id="galerie">
+  <div class="reveal">
+    <div class="s-label">01 — Galerie</div>
+    <h2 class="s-h2">Une sélection<br><em>d'œuvres récentes</em></h2>
+  </div>
+
+  <div class="gallery-filters reveal" data-d="1">
+    <button class="gf on" data-f="all">Tout</button>
+    <button class="gf" data-f="street">Street Art</button>
+    <button class="gf" data-f="voyages">Voyages</button>
+    <button class="gf" data-f="people">People</button>
+    <button class="gf" data-f="interiors">Intérieurs</button>
+    <button class="gf" data-f="formats">Petits Formats</button>
+  </div>
+
+  <div class="gallery-mosaic reveal" data-d="2">
+
+    <div class="g-item" data-cat="voyages" data-title="Far West — Acrylique 80×80">
+      <div class="g-canvas paint-a" style="height:280px"></div>
+      <div class="g-info"><h3>Far West</h3><p>Acrylique — 80×80 cm</p></div>
+    </div>
+
+    <div class="g-item" data-cat="street" data-title="Précipice — Technique mixte 80×80">
+      <div class="g-canvas paint-b" style="height:340px"></div>
+      <div class="g-info"><h3>Précipice</h3><p>Technique mixte — 80×80 cm</p></div>
+    </div>
+
+    <div class="g-item" data-cat="voyages" data-title="Africa — Huile 90×130">
+      <div class="g-canvas paint-c" style="height:310px"></div>
+      <div class="g-info"><h3>Africa</h3><p>Huile — 90×130 cm</p></div>
+    </div>
+
+    <div class="g-item" data-cat="interiors" data-title="Intérieur — Technique mixte">
+      <div class="g-canvas paint-d" style="height:260px"></div>
+      <div class="g-info"><h3>Intérieur</h3><p>Technique mixte</p></div>
+    </div>
+
+    <div class="g-item" data-cat="people" data-title="Portrait — Acrylique 60×60">
+      <div class="g-canvas paint-e" style="height:320px"></div>
+      <div class="g-info"><h3>Portrait</h3><p>Acrylique — 60×60 cm</p></div>
+    </div>
+
+    <div class="g-item" data-cat="street" data-title="Urban — Technique mixte">
+      <div class="g-canvas paint-f" style="height:290px"></div>
+      <div class="g-info"><h3>Urban</h3><p>Technique mixte</p></div>
+    </div>
+
+    <div class="g-item" data-cat="formats" data-title="Cœur d'Isa — Acrylique 20×20">
+      <div class="g-canvas paint-g" style="height:240px"></div>
+      <div class="g-info"><h3>Cœur d'Isa</h3><p>Acrylique — 20×20 cm</p></div>
+    </div>
+
+    <div class="g-item" data-cat="voyages" data-title="Horizon — Triptyque">
+      <div class="g-canvas paint-h" style="height:300px"></div>
+      <div class="g-info"><h3>Horizon</h3><p>Triptyque — technique mixte</p></div>
+    </div>
+
+    <div class="g-item" data-cat="people" data-title="Regard — Acrylique 100×100">
+      <div class="g-canvas paint-i" style="height:350px"></div>
+      <div class="g-info"><h3>Regard</h3><p>Acrylique — 100×100 cm</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====== PORTRAIT ====== -->
+<section id="portrait">
+  <div class="portrait-frame reveal">
+    <div class="portrait-box">
+      <div class="portrait-box-inner"></div>
+      <div class="portrait-num">IB</div>
+    </div>
+  </div>
+  <div class="portrait-text">
+    <div class="s-label reveal">02 — Portrait</div>
+    <h2 class="s-h2 reveal" data-d="1">L'artiste<br><em>en quelques mots</em></h2>
+    <blockquote class="reveal" data-d="2">
+      « Passionnée d'art graphique depuis toujours, je navigue entre abstrait et figuratif — entre ici et là-bas. »
+    </blockquote>
+    <p class="reveal" data-d="2">Isabelle Broise est artiste peintre basée à Grenoble, en Isère. Son travail explore les tensions entre la matière et le vide, entre l'immédiateté de la rue et la lenteur d'un voyage intérieur.</p>
+    <p class="reveal" data-d="3">Travaillant principalement à l'acrylique et en technique mixte, elle développe depuis plus de vingt ans un univers pictural riche et cohérent, nourri par ses voyages et sa passion pour l'art urbain.</p>
+    <div class="portrait-chips reveal" data-d="4">
+      <span class="chip">Acrylique</span>
+      <span class="chip">Huile</span>
+      <span class="chip">Technique mixte</span>
+      <span class="chip">Street Art</span>
+      <span class="chip">Grenoble</span>
+      <span class="chip">Isère</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====== NUMBERS ====== -->
+<div class="numbers-bar">
+  <div class="reveal"><span class="nb-val">+200</span><span class="nb-lab">Œuvres créées</span></div>
+  <div class="reveal" data-d="1"><span class="nb-val">9</span><span class="nb-lab">Collections</span></div>
+  <div class="reveal" data-d="2"><span class="nb-val">20+</span><span class="nb-lab">Ans de pratique</span></div>
+  <div class="reveal" data-d="3"><span class="nb-val">∞</span><span class="nb-lab">Passion créatrice</span></div>
+</div>
+
+<!-- ====== COLLECTIONS ====== -->
+<section id="collections">
+  <div class="reveal">
+    <div class="s-label">03 — Collections</div>
+    <h2 class="s-h2">Toutes les<br><em>séries & formats</em></h2>
+  </div>
+  <div class="coll-grid reveal" data-d="1">
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — I</span>
+      <div class="coll-title">80 × 80</div>
+      <p class="coll-desc">Grands formats carrés, compositions puissantes entre abstraction et narration visuelle.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — II</span>
+      <div class="coll-title">100 × 100</div>
+      <p class="coll-desc">Le format XXL pour des œuvres monumentales qui habitent l'espace de leur présence.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — III</span>
+      <div class="coll-title">Street Art</div>
+      <p class="coll-desc">L'énergie brute de la rue capturée sur toile. Couleurs vives, gestes libres, urbanité assumée.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — IV</span>
+      <div class="coll-title">Voyages</div>
+      <p class="coll-desc">De l'Afrique au Far West américain — carnets de voyage traduits en matière et couleur.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — V</span>
+      <div class="coll-title">People</div>
+      <p class="coll-desc">Portraits expressifs qui saisissent la vérité d'un visage, la profondeur d'un regard.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+    <div class="coll-card">
+      <span class="coll-idx">Collection — VI</span>
+      <div class="coll-title">Les Cœurs d'Isa</div>
+      <p class="coll-desc">Série iconique autour du cœur comme symbole universel d'amour et de partage. Petits formats intenses.</p>
+      <span class="coll-arrow">→</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====== ACTUALITÉS ====== -->
+<section id="actualites">
+  <div class="reveal">
+    <div class="s-label">04 — Presse & Expositions</div>
+    <h2 class="s-h2">Actualités<br><em>& événements</em></h2>
+  </div>
+  <div class="actu-list reveal" data-d="1">
+    <div class="actu-item">
+      <span class="actu-year">2024</span>
+      <span class="actu-title">Exposition collective — Galerie de l'Isère</span>
+      <span class="actu-source">Grenoble</span>
+    </div>
+    <div class="actu-item">
+      <span class="actu-year">2023</span>
+      <span class="actu-title">« Entre deux rives » — Exposition personnelle</span>
+      <span class="actu-source">Grenoble</span>
+    </div>
+    <div class="actu-item">
+      <span class="actu-year">2022</span>
+      <span class="actu-title">Salon des Artistes Dauphinois — Sélection officielle</span>
+      <span class="actu-source">Isère</span>
+    </div>
+    <div class="actu-item">
+      <span class="actu-year">2021</span>
+      <span class="actu-title">Série « Les Cœurs d'Isa » — Vente caritative</span>
+      <span class="actu-source">Presse locale</span>
+    </div>
+    <div class="actu-item">
+      <span class="actu-year">2020</span>
+      <span class="actu-title">Résidence artistique — Ateliers ouverts</span>
+      <span class="actu-source">Grenoble</span>
+    </div>
+    <div class="actu-item">
+      <span class="actu-year">2019</span>
+      <span class="actu-title">Journées du Patrimoine — Atelier portes ouvertes</span>
+      <span class="actu-source">Grenoble</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CONTACT ====== -->
+<section id="contact">
+  <div>
+    <div class="s-label reveal">05 — Contact</div>
+    <h2 class="contact-hed reveal" data-d="1">Une œuvre<br>vous <em>touche</em>&nbsp;?</h2>
+    <p class="contact-lead reveal" data-d="2">Pour toute demande d'information, achat d'œuvre, commande personnalisée ou proposition d'exposition, n'hésitez pas à me contacter directement.</p>
+    <div class="reveal" data-d="3">
+      <div class="contact-info-row">
+        <span class="ci-label">Ville</span>
+        <span class="ci-val">Grenoble, Isère (38)</span>
+      </div>
+      <div class="contact-info-row">
+        <span class="ci-label">Tél.</span>
+        <span class="ci-val"><a href="tel:+33612862536">06 12 86 25 36</a></span>
+      </div>
+      <div class="contact-info-row">
+        <span class="ci-label">Instagram</span>
+        <span class="ci-val"><a href="https://www.instagram.com/isabelle.broise/" target="_blank" rel="noopener">@isabelle.broise ↗</a></span>
+      </div>
+    </div>
+  </div>
+  <form class="contact-form reveal" data-d="2" onsubmit="handleForm(event)">
+    <div class="field">
+      <label for="f-name">Nom complet</label>
+      <input type="text" id="f-name" placeholder="Votre nom" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="f-email">Email</label>
+      <input type="email" id="f-email" placeholder="votre@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="f-subject">Objet</label>
+      <select id="f-subject">
+        <option value="">— Choisir —</option>
+        <option>Achat d'une œuvre</option>
+        <option>Commande personnalisée</option>
+        <option>Proposition d'exposition</option>
+        <option>Presse / Médias</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-msg">Message</label>
+      <textarea id="f-msg" placeholder="Décrivez votre demande..."></textarea>
+    </div>
+    <button type="submit" class="form-submit">Envoyer le message →</button>
+    <p id="form-ok" style="display:none;font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--ember);margin-top:.5rem;">Message envoyé — merci !</p>
+  </form>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer>
+  <span class="footer-brand">Isabelle Broise</span>
+  <span class="footer-copy">© 2025 — Tous droits réservés — Grenoble, Isère</span>
+  <div class="footer-links">
+    <a href="https://www.instagram.com/isabelle.broise/" target="_blank" rel="noopener">Instagram</a>
+    <a href="#" onclick="scrollTop();return false;">Haut de page</a>
+  </div>
+</footer>
+
+<!-- ====== SCRIPTS ====== -->
+<script>
+/* Cursor */
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function loop(){
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.g-item,.coll-card,.actu-item,.gf,.chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('big'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('big'));
+});
+
+/* Nav sticky */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>60),{passive:true});
+
+/* Mobile menu */
+const btn = document.getElementById('menu-btn');
+const drawer = document.getElementById('drawer');
+btn.addEventListener('click',()=>{
+  const open = drawer.classList.toggle('open');
+  btn.querySelectorAll('span')[0].style.transform = open ? 'rotate(45deg) translate(4px,4px)':'';
+  btn.querySelectorAll('span')[1].style.opacity  = open ? '0':'1';
+  btn.querySelectorAll('span')[2].style.transform = open ? 'rotate(-45deg) translate(4px,-4px)':'';
+});
+function closeDrawer(){ drawer.classList.remove('open'); btn.querySelectorAll('span').forEach(s=>{s.style.transform='';s.style.opacity='1';}); }
+
+/* Reveal on scroll */
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* Gallery filter */
+document.querySelectorAll('.gf').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.gf').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on');
+    const f = this.dataset.f;
+    document.querySelectorAll('.g-item').forEach(item=>{
+      item.classList.toggle('hidden', f!=='all' && item.dataset.cat!==f);
+    });
+  });
+});
+
+/* Lightbox */
+const lb = document.getElementById('lb');
+const lbPaint = document.getElementById('lb-paint');
+const lbTitle = document.getElementById('lb-title');
+const paintClasses = ['paint-a','paint-b','paint-c','paint-d','paint-e','paint-f','paint-g','paint-h','paint-i'];
+document.querySelectorAll('.g-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const canvas = item.querySelector('.g-canvas');
+    const cls = [...canvas.classList].find(c=>c.startsWith('paint-'));
+    lbPaint.className = cls;
+    lbTitle.textContent = item.dataset.title || 'Œuvre';
+    lb.classList.add('open');
+  });
+});
+document.getElementById('lb-close').addEventListener('click',()=>lb.classList.remove('open'));
+lb.addEventListener('click',e=>{ if(e.target===lb) lb.classList.remove('open'); });
+
+/* Form */
+function handleForm(e){
+  e.preventDefault();
+  document.getElementById('form-ok').style.display='block';
+  e.target.querySelectorAll('input,textarea,select').forEach(f=>f.value='');
+  setTimeout(()=>document.getElementById('form-ok').style.display='none',4000);
+}
+
+function scrollTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+</script>
+</body>
+</html>
